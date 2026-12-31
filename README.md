@@ -1,4 +1,4 @@
-# SideQuota（v3.0.0）
+# Codex-SideQuota（v3.0.0）
 
 停靠在 Windows 版 Codex 窗口左下角的原生余额小组件，界面按
 [rannist/balance-dsh](https://github.com/rannist/balance-dsh) 的新版侧栏余额行重新设计：
@@ -79,7 +79,7 @@
 
 > v2.7.0 跟随提速（方案 A）：恢复 WinEventHook 仅作位置变化唤醒，同帧通知合并后在下一帧立即移动额度条；250 ms 定时器只作兜底，DPI 与上次位置缓存减少重复调用。右键菜单「事件加速跟随」可一键关闭并退回 16 ms 纯轮询。UIA 继续全部在后台 MTA 线程执行，不恢复 UI 线程同步 UIA。
 
-> v3.0.0 更名：软件正式命名为 **SideQuota**。窗口标题、托盘名称、程序文件名、安装目录、快捷方式和文档统一更新；新版程序为 `SideQuota.exe`，安装到 `%LOCALAPPDATA%\Programs\SideQuota`，快捷方式为 `SideQuota.lnk`。首次运行自动把旧 `%LOCALAPPDATA%\DeepSeekQuotaBar` 下的 `status.json`、`quota.log`、`position.txt`、`platform.bin` 复制到新目录 `%LOCALAPPDATA%\SideQuota`（旧目录保留作备份）；Windows 凭据管理器从旧 `DeepSeekQuotaBar/platform` 自动迁移到 `SideQuota/platform`。项目源码目录仍为 `D:\deepseek余额软件`。
+> v3.0.0 更名：软件正式命名为 **SideQuota**，项目/仓库名称为 **Codex-SideQuota**。窗口标题、托盘名称、程序文件名、安装目录、快捷方式和文档统一更新；新版程序为 `SideQuota.exe`，安装到 `%LOCALAPPDATA%\Programs\SideQuota`，快捷方式为 `SideQuota.lnk`。首次运行自动把旧 `%LOCALAPPDATA%\DeepSeekQuotaBar` 下的 `status.json`、`quota.log`、`position.txt`、`platform.bin` 复制到新目录 `%LOCALAPPDATA%\SideQuota`（旧目录保留作备份）；Windows 凭据管理器从旧 `DeepSeekQuotaBar/platform` 自动迁移到 `SideQuota/platform`。项目源码目录仍为 `D:\deepseek余额软件`。
 
 ## 文件结构
 
