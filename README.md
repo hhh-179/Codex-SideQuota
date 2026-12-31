@@ -43,7 +43,7 @@
 
 ## 数据口径
 
-- **余额**：来自 DeepSeek 官方 `GET https://api.deepseek.com/user/balance`，读取 `%USERPROFILE%\.codex\config.toml` 中 `[model_providers.deepseek]` 的 `experimental_bearer_token`（或 `DEEPSEEK_API_KEY`）。程序只读，不修改 Codex 配置。
+- **余额**：来自 DeepSeek 官方 `GET https://api.deepseek.com/user/balance`，读取 `%USERPROFILE%\.codex\config.toml` 中 `[model_providers.deepseek]` 的 `experimental_bearer_token`（或 `DEEPSEEK_API_KEY`）。程序只读，不修改 Codex 配置；如果未配置 API Key 或官方余额接口暂不可用，而自己的平台账单会话有效，则使用平台余额查询结果。
 - **今日花费 / 本月花费**：仍沿用本软件 v1.x 的官方平台账单接口，按北京时间自然日 / 自然月统计，包含账户下 Codex、Harness 等全部 API Key 的模型与工具调用消费。**界面同时显示今日花费与本月花费**；两项金额与余额仍会同步写入悬浮提示、`status.json` 和日志。
 - **与参考插件的数字差异**：balance-dsh 的「今日」是它根据 DSH 本地会话 token 按价表做的**本地估算**；本软件的「今日」是 DeepSeek 开放平台的**官方账单**。本次只参考它的界面设计、峰谷时段算法和节假日表，没有改成读取 DSH 会话文件，也没有安装或修改 balance-dsh 插件。
 - **峰谷时段**：DeepSeek 官方口径（北京时间）——工作日 09:00–12:00、14:00–18:00 为高峰；其余时段、周末及中国法定节假日全天空闲。调休上班的周末也按空闲处理，与官方原文及 balance-dsh 的实现一致。
@@ -74,6 +74,74 @@ https://github.com/hhh-179/Codex-SideQuota/releases/download/v3.0.0/Codex-SideQu
 
 补充：Codex-SideQuota.exe 与 SideQuota.exe 是同一个程序，只是发布附件名不同，所以安装时需要重命名为 SideQuota.exe。
 ```
+
+> **注意**：上面的提示词只负责安装，不代替下面的首次凭据配置。API Key 和平台令牌都是敏感凭据，请只在本机配置，不要发给 AI 助手、Issue、聊天记录或其他人。
+
+### 首次配置（新用户必读）
+
+程序不内置发布者或任何人的账号，也不会读取发布者的数据。每位使用者都需要在自己的电脑上配置自己的 DeepSeek 凭据；程序只在本机读取并直接请求 DeepSeek 官方接口，不会把凭据或余额发送给发布者。
+
+两种凭据用途不同，不能互相替代：
+
+| 凭据 | 从哪来 | 用途 |
+|---|---|---|
+| **API Key**（通常以 `sk-` 开头） | DeepSeek 开放平台 → API Keys 页面创建 | 查询账户余额 |
+| **平台账单会话令牌**（`userToken`，通常以 `eyJ` 开头的一长串） | 登录 `platform.deepseek.com` 后的网页登录会话 | 查询今日 / 本月消耗，也可读取平台余额 |
+
+#### 1. 配置余额：自己的 DeepSeek API Key
+
+如果本机 Codex 已经使用 DeepSeek 官方 API，SideQuota 会自动读取 API Key，无需在组件里重复填写。程序按以下顺序查找：
+
+1. 环境变量 `DEEPSEEK_API_KEY`（或 `DEEPSEEK_KEY`）；
+2. `%USERPROFILE%\.codex\config.toml` 中 `[model_providers.deepseek]` 小节的 `experimental_bearer_token` 或 `api_key`。
+
+该 Key 必须是 DeepSeek 官方开放平台签发的有效 API Key。没有在 Codex 里配置的用户，也可以在自己的环境中设置上述环境变量，然后重新启动 SideQuota 并刷新。只配置 API Key 时，余额可以更新；今日 / 本月仍需要下面的平台账单会话。
+
+#### 2. 配置今日 / 本月消耗：自己的平台账单会话
+
+1. 用 Edge 或 Chrome 打开 `https://platform.deepseek.com/usage`，登录**你自己的** DeepSeek 开放平台账号。
+2. 按 `F12` 打开开发者工具，进入 **Application（应用）→ Local Storage（本地存储）→ `https://platform.deepseek.com`**，找到键 **`userToken`**。
+3. 如果它的内容形如 `{"value":"…"}`，只复制 `value` 字段中的原始令牌，不要带花括号、引号或 `value` 字样。
+4. 不要在公开页面、聊天或 AI 对话中粘贴令牌。平台可能会调整网页存储方式，若找不到 `userToken`，请以 DeepSeek 官方当前页面为准，不要安装第三方“提取工具”。
+
+推荐把令牌保存到 Windows 凭据管理器。先复制自己的令牌，再在 PowerShell 中执行（令牌通过标准输入传入，不会出现在命令行参数或程序日志中）：
+
+```powershell
+$exe = "$env:LOCALAPPDATA\Programs\SideQuota\SideQuota.exe"
+$psi = [System.Diagnostics.ProcessStartInfo]::new()
+$psi.FileName = $exe
+$psi.Arguments = '--store-token'
+$psi.UseShellExecute = $false
+$psi.RedirectStandardInput = $true
+$process = [System.Diagnostics.Process]::Start($psi)
+$process.StandardInput.Write((Get-Clipboard -Raw).Trim())
+$process.StandardInput.Close()
+$process.WaitForExit()
+if ($process.ExitCode -eq 0) { "平台会话已保存到 Windows 凭据管理器" }
+else { "保存失败，退出码：$($process.ExitCode)（2 = 令牌为空或过短，3 = 写入失败）" }
+$process.Dispose()
+```
+
+保存成功后请清空剪贴板（例如复制一段普通文字覆盖它），然后双击组件或右键托盘图标选择「立即刷新」。程序会把令牌保存为 Windows 通用凭据 `SideQuota/platform`；只有凭据管理器不可用时，才回退到当前 Windows 用户 DPAPI 加密的 `%LOCALAPPDATA%\SideQuota\platform.bin`。程序不会把令牌写入日志或状态文件。
+
+如需清除本机保存的平台会话：
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\SideQuota\SideQuota.exe" --clear-token
+```
+
+也可以在用户环境中自行配置 `DEEPSEEK_PLATFORM_TOKEN`（或 `DEEPSEEK_USER_TOKEN`）。环境变量优先于 Windows 凭据管理器和旧版缓存，适合由启动器临时注入；如果没有清除环境变量却更换凭据后仍提示过期，请先检查是否残留了旧的环境变量。不要把令牌写进公开脚本、仓库或截图。
+
+#### 3. 验证是否读取成功
+
+| 本机凭据情况 | 组件表现 |
+|---|---|
+| 只有有效的 DeepSeek 官方 API Key | 余额正常更新；今日 / 本月显示 `¥—`，悬浮提示“余额实时；今日 / 本月账单暂不可用：尚未保存 DeepSeek 平台账单会话” |
+| 保存了有效的自己的平台账单会话 | 余额、今日消耗、本月消耗均正常更新，悬浮提示“实时数据 · 更新于 HH:mm:ss”；没有 API Key 时余额来自平台查询 |
+| 平台账单会话过期 | 今日 / 本月暂不可用或保留上次值，悬浮提示“DeepSeek 账单会话已过期，请重新登录开放平台”；此时仍可用自己的 API Key 更新余额 |
+| 两种凭据都没有，或 API Key 无效 | 无法读取对应数据，悬浮提示会给出缺少凭据、HTTP 状态或网络错误等原因 |
+
+平台会话失效后，重新登录 `https://platform.deepseek.com/usage`，按上面的步骤复制新的 `userToken` 并再次执行保存命令，然后刷新即可。程序查询余额和账单时只连接 `api.deepseek.com` 与 `platform.deepseek.com`；余额和消费记录只会写入本机的 `%LOCALAPPDATA%\SideQuota\status.json` 与 `quota.log`，相关文件已从 Git 仓库排除。
 
 ## 交互
 
