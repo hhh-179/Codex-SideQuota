@@ -49,6 +49,32 @@
 - **峰谷时段**：DeepSeek 官方口径（北京时间）——工作日 09:00–12:00、14:00–18:00 为高峰；其余时段、周末及中国法定节假日全天空闲。调休上班的周末也按空闲处理，与官方原文及 balance-dsh 的实现一致。
 - 内置 2026、2027 年中国大陆法定节假日表（来自 balance-dsh 的 `CN_CALENDAR`，MIT 许可）。表外年份暂时按「周一至周五高峰窗口、周末空闲」兜底，需后续补录新年份节假日。
 
+## 安装方法
+
+> [!TIP]
+> **不想手动安装？让 AI 帮你装**
+> 复制下面整段内容，发送给能够执行 Windows 命令的 AI 助手。
+
+```text
+请在我的 Windows 电脑上安装 Codex-SideQuota v3.0.0（SideQuota），这是一个停靠在 Codex 左侧栏的 DeepSeek 余额小组件。
+
+安装包官方地址：
+https://github.com/hhh-179/Codex-SideQuota/releases/download/v3.0.0/Codex-SideQuota.exe
+
+请按以下步骤操作：
+1. 从上面的地址下载安装包。
+2. 计算下载文件的 SHA-256，必须等于：
+36fe6b79b9b872399ce17084dc69d96fc82213c71e2e9554fabebbe69e242a6e
+如果不一致，立即停止，不要运行该文件。
+3. 创建目录：%LOCALAPPDATA%\Programs\SideQuota
+4. 将下载的文件保存到该目录，并命名为 SideQuota.exe。
+5. 在开始菜单程序文件夹和开机启动文件夹中，分别创建名为 SideQuota.lnk 的快捷方式，指向该 SideQuota.exe。
+6. 启动 SideQuota.exe，并告诉我是否安装成功。
+7. 不要修改我的 Codex 配置文件，也不要读取、输出或上传我的 API Key、Cookie、平台令牌或余额记录。如遇到下载失败、校验失败或系统安全提示，请停下来告诉我原因。
+
+补充：Codex-SideQuota.exe 与 SideQuota.exe 是同一个程序，只是发布附件名不同，所以安装时需要重命名为 SideQuota.exe。
+```
+
 ## 交互
 
 - 鼠标悬浮在余额胶囊上时底色轻微加深。
