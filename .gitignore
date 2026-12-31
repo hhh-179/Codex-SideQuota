@@ -1,0 +1,15 @@
+# Build outputs and temporary staging
+dist/
+_build/
+*.exe
+*.sha256
+
+# Local runtime state / logs
+*.log
+status.json
+position.txt
+
+# IDE / user files
+.vs/
+*.user
+*.suo
